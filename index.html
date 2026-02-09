@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>مسابقة رمضان اليومية</title>
+
+  <style>
+    :root{
+      --bg1:#061b16; --bg2:#0b2d25;
+      --gold:#d8b45a; --gold2:#f3d27a;
+      --text:#eef7f3; --muted:#b9d2c8;
+      --danger:#ff6b6b; --ok:#5CFFB0;
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial;}
+    body{
+      margin:0; min-height:100vh; color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% 0%, rgba(216,180,90,.18), transparent 60%),
+        radial-gradient(900px 500px at 80% 20%, rgba(92,255,176,.10), transparent 55%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      display:flex; align-items:center; justify-content:center;
+      padding:24px;
+    }
+    .wrap{width:min(980px,100%); display:grid; gap:18px;}
+    .hero{
+      background: linear-gradient(180deg, rgba(15,58,47,.85), rgba(10,42,34,.88));
+      border:1px solid rgba(216,180,90,.25);
+      border-radius:18px; padding:22px; position:relative; overflow:hidden;
+    }
+    .hero:before{
+      content:""; position:absolute; inset:-60px -60px auto auto;
+      width:280px; height:280px;
+      background: radial-gradient(circle, rgba(216,180,90,.22), transparent 70%);
+      transform:rotate(20deg);
+    }
+    .toprow{display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap;}
+    .title{display:flex; gap:12px; align-items:center; font-weight:900;}
+    .lantern{
+      width:44px; height:44px; border-radius:12px;
+      background: linear-gradient(180deg, rgba(216,180,90,.35), rgba(216,180,90,.08));
+      border:1px solid rgba(216,180,90,.35);
+      display:grid; place-items:center;
+      box-shadow:0 0 0 6px rgba(216,180,90,.05);
+    }
+    .badge{
+      font-size:12px; color:#09231c;
+      background: linear-gradient(90deg, var(--gold), var(--gold2));
+      padding:6px 10px; border-radius:999px; font-weight:900;
+    }
+    .subtitle{color:var(--muted); margin-top:6px; line-height:1.7}
+    .grid{display:grid; grid-template-columns: 1.1fr .9fr; gap:18px;}
+    @media(max-width:860px){ .grid{grid-template-columns:1fr;} }
+    .card{
+      background: linear-gradient(180deg, rgba(15,58,47,.78), rgba(10,42,34,.88));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:18px; padding:18px;
+    }
+    label{display:block; color:var(--muted); margin:10px 0 6px; font-size:14px;}
+    input, textarea{
+      width:100%;
+      background: rgba(0,0,0,.25);
+      border:1px solid rgba(255,255,255,.10);
+      color:var(--text);
+      padding:12px; border-radius:14px; outline:none;
+    }
+    input:focus, textarea:focus{border-color: rgba(216,180,90,.55); box-shadow:0 0 0 4px rgba(216,180,90,.12)}
+    textarea{min-height:160px; resize:vertical; line-height:1.7}
+    .btnrow{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
+    button{border:none; cursor:pointer; padding:12px 14px; border-radius:14px; font-weight:900;}
+    .btn-primary{color:#062016; background: linear-gradient(90deg, var(--gold), var(--gold2));}
+    .btn-ghost{color:var(--text); background: rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12);}
+    .btn-primary:disabled, .btn-ghost:disabled{opacity:.55; cursor:not-allowed;}
+    .status{
+      margin-top:12px; padding:12px;
+      border-radius:14px;
+      background: rgba(0,0,0,.20);
+      border:1px dashed rgba(216,180,90,.25);
+      color:var(--muted);
+      line-height:1.7; min-height:48px; white-space:pre-wrap;
+    }
+    .kpi{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px}
+    .kpi .box{background: rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:14px;}
+    .kpi .num{font-size:26px; font-weight:1000; margin-top:6px}
+    .ok{color:var(--ok)}
+    .danger{color:var(--danger)}
+    .hide{display:none !important;}
+    .sep{height:1px; background:rgba(255,255,255,.08); margin:12px 0}
+    .smallnote{color:rgba(238,247,243,.55); font-size:18px; margin-top:12px; line-height:1.7}
+
+    /* Mobile tweak */
+    @media (max-width: 480px){
+      body{ padding:14px; }
+      .hero{ padding:16px; }
+      .card{ padding:14px; }
+      .kpi{ grid-template-columns: 1fr; }
+      .kpi .num{ font-size:22px; }
+    }
+
+    /* Overlays */
+    .overlay{
+      position:fixed; inset:0; z-index:9999;
+      background:rgba(6,27,22,.92);
+      display:flex; align-items:center; justify-content:center;
+      padding:18px;
+    }
+    .overlay .box{
+      width:min(560px,100%);
+      background:rgba(15,58,47,.92);
+      border:1px solid rgba(216,180,90,.35);
+      border-radius:18px;
+      padding:18px;
+      text-align:center;
+    }
+    .overlay .box h3{ margin:0; font-size:20px; font-weight:1000; }
+    .overlay .box p{ margin:10px 0 0; color:rgba(238,247,243,.85); line-height:1.8; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <div class="hero">
+      <div class="toprow">
+        <div class="title">
+          <div class="lantern">🕌</div>
+          <div>
+            <div style="font-size:20px">جمعية الخدمات الاجتماعية والدينية</div>
+            <div style="font-size:22px">مسابقة شهر رمضان 1447 هــ</div>
+            <div class="subtitle">أدخل كودك للاطلاع على بياناتك ثم اكتب إجابة سؤال اليوم.</div>
+          </div>
+        </div>
+        <div class="badge">30 سؤال • إجابة واحدة يوميًا</div>
+      </div>
+      <div class="smallnote">تنبيه: إذا فاتك يوم بدون إجابة يعتبر اشتراكك منتهي (منسحب).</div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT -->
+      <div class="card">
+        <label>كود الموظف</label>
+        <input id="code" inputmode="numeric" placeholder="مثال: 7176" />
+
+        <div class="btnrow">
+          <button class="btn-primary" id="btnLookup">الاطلاع على البيانات</button>
+          <button class="btn-ghost" id="btnReset" type="button">مسح</button>
+        </div>
+
+        <div id="info" class="status">اكتب كود الموظف ثم اضغط (الاطلاع على البيانات)…</div>
+
+        <div id="answerArea" class="hide">
+          <div class="sep"></div>
+          <label>إجابة سؤال اليوم</label>
+          <textarea id="answer" placeholder="اكتب إجابتك هنا… (بدون حد أقصى للحروف)"></textarea>
+
+          <div class="btnrow">
+            <button class="btn-primary" id="btnSubmit">تسجيل الإجابة</button>
+  
+          </div>
+
+          <div id="submitMsg" class="status"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="card">
+        <div style="font-weight:1000; font-size:18px">ملخص حسابك</div>
+        <div class="subtitle">سيظهر هنا اسمك وحالتك بعد إدخال الكود.</div>
+
+        <div class="kpi">
+          <div class="box">
+            <div style="color:var(--muted)">تمت الإجابة</div>
+            <div class="num" id="kAnswered">—</div>
+          </div>
+          <div class="box">
+            <div style="color:var(--muted)">متبقي</div>
+            <div class="num" id="kRemain">—</div>
+          </div>
+        </div>
+
+        <div class="status">
+          <div>الاسم: <b id="empName">—</b></div>
+          <div style="margin-top:6px">الحالة: <b id="empState">—</b></div>
+          <div style="margin-top:6px">رقم يوم المسابقة: <b id="dayNo">—</b></div>
+        </div>
+
+        <div class="smallnote">Mohamed Asaad</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lock after 2 minutes -->
+  <div id="lockOverlay" class="overlay hide">
+    <div class="box">
+      <h3>انتهت مدة الجلسة</h3>
+      <p>
+        حفاظًا على الأمان تم إيقاف الصفحة بعد دقيقتين من عدم الاستخدام.<br>
+        برجاء إعادة فتح الصفحة أو عمل Refresh.
+      </p>
+      <div class="btnrow" style="justify-content:center">
+        <button class="btn-primary" onclick="location.reload()">إعادة فتح</button>
+        <button class="btn-ghost" onclick="tryCloseTab()">خروج</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved overlay then exit -->
+  <div id="savedOverlay" class="overlay hide" style="z-index:9998;">
+    <div class="box">
+      <h3>✅ تم حفظ إجابتك</h3>
+      <p>شكرًا لمشاركتك 🌙<br>سيتم الخروج تلقائيًا الآن…</p>
+    </div>
+  </div>
+
+<script>
+  // ✅ API URL (Web App /exec)
+  const API_URL = "https://script.google.com/macros/s/AKfycbwb77RxHNGF2SJYfVAfN9z9tqwrw93QyrdH06xIPWr2l7nEw4JxH4027OMvBQPyzfcV/exec";
+
+  const el = (id)=>document.getElementById(id);
+
+  function safeNum(v, fallback="—"){ return (typeof v==="number" && !Number.isNaN(v)) ? v : fallback; }
+  function safeText(v, fallback="—"){ return (v==null || String(v).trim()==="") ? fallback : String(v); }
+
+  function setInfo(msg, type=""){
+    el("info").textContent = msg;
+    el("info").classList.remove("ok","danger");
+    if(type) el("info").classList.add(type);
+  }
+  function setSubmit(msg, type=""){
+    el("submitMsg").textContent = msg;
+    el("submitMsg").classList.remove("ok","danger");
+    if(type) el("submitMsg").classList.add(type);
+  }
+  function showAnswerArea(show){ el("answerArea").classList.toggle("hide", !show); }
+  function setState(text, type=""){
+    el("empState").textContent = text;
+    el("empState").classList.remove("ok","danger");
+    if(type) el("empState").classList.add(type);
+  }
+  function fillSummary(data){
+    el("empName").textContent    = safeText(data.name);
+    el("kAnswered").textContent  = safeNum(data.answeredCount);
+    el("kRemain").textContent    = safeNum(data.remaining);
+    el("dayNo").textContent      = safeText(data.dayNo);
+  }
+  function setBusy(isBusy){
+    el("btnLookup").disabled = isBusy;
+    el("btnSubmit").disabled = isBusy;
+  }
+
+  // ===== Auto Lock after 2 minutes of inactivity =====
+  const LOCK_MS = 2 * 60 * 1000;
+  let lockTimer = null;
+
+  function showLock(){
+    document.getElementById("lockOverlay").classList.remove("hide");
+    try { el("answer").disabled = true; } catch(_) {}
+    setBusy(true);
+  }
+  function resetLockTimer(){
+    clearTimeout(lockTimer);
+    lockTimer = setTimeout(showLock, LOCK_MS);
+  }
+  ["click","keydown","touchstart","mousemove","scroll"].forEach(evt=>{
+    window.addEventListener(evt, resetLockTimer, {passive:true});
+  });
+  resetLockTimer();
+
+  // ===== Close tab attempt + fallback =====
+  function tryCloseTab(){
+    window.close();
+    setTimeout(()=>{ location.href = "about:blank"; }, 250);
+  }
+  function showSavedAndExit(){
+    document.getElementById("savedOverlay").classList.remove("hide");
+    setBusy(true);
+    setTimeout(()=>{ tryCloseTab(); }, 900);
+  }
+
+  // Read response as text then JSON
+  async function post(action, payload){
+    const fd = new FormData();
+    fd.append("action", action);
+    Object.keys(payload).forEach(k => fd.append(k, payload[k]));
+    const res = await fetch(API_URL, { method:"POST", body: fd });
+    const text = await res.text();
+    try { return JSON.parse(text); }
+    catch { throw new Error("SERVER_NOT_JSON: " + text.slice(0,220)); }
+  }
+
+  function resetUI(){
+    el("answer").value = "";
+    el("answer").disabled = false;
+    showAnswerArea(false);
+    setSubmit("");
+    fillSummary({});
+    setState("—");
+    setInfo("اكتب كود الموظف ثم اضغط (الاطلاع على البيانات)…");
+  }
+
+  // ===== Lookup =====
+  el("btnLookup").addEventListener("click", async ()=>{
+    resetLockTimer();
+
+    const code = el("code").value.trim();
+    if(!code){ setInfo("من فضلك أدخل كود الموظف.", "danger"); return; }
+
+    setBusy(true);
+    setInfo("جاري الاطلاع على بياناتك…");
+    showAnswerArea(false);
+    setSubmit("");
+    fillSummary({});
+    setState("—");
+
+    try{
+      const data = await post("lookup", { code });
+      fillSummary(data);
+
+      if(data.status === "notfound"){
+        setInfo("❌ " + safeText(data.message, "الكود غير موجود"), "danger");
+        setState("غير معروف", "danger");
+        return;
+      }
+      if(data.status === "blocked"){
+        setInfo("⛔ " + safeText(data.message, "غير مسموح الآن"), "danger");
+        setState("مغلق", "danger");
+        return;
+      }
+      if(data.status === "withdrawn"){
+        setInfo("⛔ " + safeText(data.message, "تم استبعادك"), "danger");
+        setState("منسحب", "danger");
+        return;
+      }
+      if(data.status === "error"){
+        setInfo("⛔ " + safeText(data.message, "خطأ في السيرفر"), "danger");
+        setState("خطأ", "danger");
+        return;
+      }
+      if(data.status !== "ok"){
+        setInfo("⛔ " + safeText(data.message, "رد غير متوقع من السيرفر"), "danger");
+        setState("خطأ", "danger");
+        return;
+      }
+
+      const answered = safeNum(data.answeredCount, 0);
+      const remain   = safeNum(data.remaining, 30);
+
+      setInfo(`✅ أهلاً ${safeText(data.name)}\nتمت الإجابة على ${answered} سؤال، والمتبقي ${remain} من 30.`, "ok");
+      showAnswerArea(true);
+
+      if(data.answeredToday){
+        setState("تمت الإجابة اليوم", "ok");
+        el("answer").value = "";
+        el("answer").disabled = true;
+        setSubmit("✅ تم تسجيل إجابتك اليوم بالفعل. انتظر سؤال الغد.", "ok");
+      }else{
+        setState("متاح إدخال إجابة اليوم", "ok");
+        el("answer").disabled = false;
+        el("answer").focus();
+        setSubmit("اكتب إجابتك ثم اضغط (تسجيل الإجابة).");
+      }
+
+    }catch(err){
+      setInfo("❌ " + String(err.message || err), "danger");
+      setState("خطأ اتصال", "danger");
+    }finally{
+      setBusy(false);
+    }
+  });
+
+  // ===== Submit =====
+  el("btnSubmit").addEventListener("click", async ()=>{
+    resetLockTimer();
+
+    const code = el("code").value.trim();
+    const answer = el("answer").value;
+
+    if(!code){ setSubmit("أدخل الكود أولاً.", "danger"); return; }
+    if(el("answer").disabled){ setSubmit("تم قفل الإدخال.", "danger"); return; }
+    if(!answer.trim()){ setSubmit("اكتب الإجابة.", "danger"); return; }
+
+    setBusy(true);
+    setSubmit("جاري حفظ الإجابة…");
+
+    try{
+      const data = await post("submit", { code, answer });
+      fillSummary(data);
+
+      if(data.status === "saved"){
+        setSubmit("✅ " + safeText(data.message, "تم حفظ إجابة اليوم"), "ok");
+        el("answer").disabled = true;
+        setState("تمت الإجابة اليوم", "ok");
+        showSavedAndExit();
+        return;
+      }
+
+      if(data.status === "already"){
+        setSubmit("⛔ " + safeText(data.message, "تم التسجيل اليوم بالفعل"), "danger");
+        el("answer").disabled = true;
+        setState("تمت الإجابة اليوم", "ok");
+        return;
+      }
+
+      if(data.status === "withdrawn"){
+        setSubmit("⛔ " + safeText(data.message, "تم استبعادك"), "danger");
+        el("answer").disabled = true;
+        setState("منسحب", "danger");
+        return;
+      }
+
+      if(data.status === "blocked"){
+        setSubmit("⛔ " + safeText(data.message, "غير مسموح الآن"), "danger");
+        el("answer").disabled = true;
+        setState("مغلق", "danger");
+        return;
+      }
+
+      if(data.status === "error"){
+        setSubmit("⛔ " + safeText(data.message, "خطأ في السيرفر"), "danger");
+        return;
+      }
+
+      setSubmit("⛔ " + safeText(data.message, "تعذر الحفظ"), "danger");
+
+    }catch(err){
+      setSubmit("❌ " + String(err.message || err), "danger");
+    }finally{
+      setBusy(false);
+    }
+  });
+
+  // Lock input on device
+  el("btnLock").addEventListener("click", ()=>{
+    resetLockTimer();
+    el("answer").disabled = true;
+    setSubmit("تم قفل الإدخال على جهازك.", "ok");
+  });
+
+  // Reset UI
+  el("btnReset").addEventListener("click", ()=>{
+    resetLockTimer();
+    el("code").value = "";
+    resetUI();
+  });
+
+  resetUI();
+</script>
+</body>
+</html>
